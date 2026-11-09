@@ -1,0 +1,8 @@
+visual,measure,value
+mortality,roc_auc,0.7424326853321838
+mortality,accuracy,0.6884306987399771
+mortality,sensitivity,75.55066079295155
+mortality,specificity,61.575178997613364
+mortality,ppp,68.05555555555556
+mortality,npp,69.91869918699187
+mortality,matthews,0.37547651028232315
