@@ -5,39 +5,60 @@ This repository contains prototype software we have named the **I**nnovative **P
 
 The prototype software demonstrates the technical feasibility of shareable and re-usable **packages** for algorithmic and AI-based clinical decision support (AI-CDS) tools and is accompanied by a paper describing a packaging approach which is currently undergoing review.
 
-A pre-print of this paper is currently available here:
-
-![]
+A pre-print of this paper is [available here](http://example.com). Please cite this article if you use or adapt our approach.
 
 Conceptually a **package** bundles up everything that is needed to set up, evaluate and run an AI-CDS tool. Packages are based on the RO-Crate standard and include a manifest which refers to a workflow and different components including algorithmic/AI models, metadata about models, other information required for loading packages and other important elements. 
 
 ## Basic setup
-This prototype tool is purely a demonstration of the feasibility of the packaging approach and therefore documentation is limited.
-
-A basic overview is provided below, with Jupyter-based examples included in the ``examples`` directory.
+This prototype tool is purely a demonstration of the feasibility of the packaging approach and therefore documentation is limited. A basic overview is provided below, with Jupyter-based examples included in the ``examples`` directory.
 
 As we are not expecting this prototype to be used as a library, the system is not provided as a pypi package, it has to be downloaded from github and installed. The tool requires at least Python 3.11.
 
 We recommend using `uv` (https://docs.astral.sh/uv/) to manage and setup Python and virtual environments:
 
-```
+```bash
 git clone https://github.com/rcfgroup/ipso-facto ipso-facto
 cd ipso-facto
 uv venv .venv
-uv pip install .
 source .venv/bin/activate
+uv pip install -e .
 ```
 
-## What can the prototype software tool do?
-As indicated, this is only a prototype software tool and should not be used in production projects. It allows packages to be initialised from EASUL plans and stored as ZIP files which can be shared and loaded elsewhere.
+The -e option installs the package in editable mode (rather than as a library). If omitted, the exemplar packages will not be found by the system.
 
-The code below shows how to use an existing package for pneumonia severity, based on the CURB-65 score (the exemplar package extends this with a machine learning model for risk of mortality). 
+We suggest using a Jupyter notebook when using the tool. This can be installed and run through a localhost web server using:
+
+```bash
+uv pip install jupyter
+jupyter notebook
+```
+
+## Notebook examples
+The two example Jupyter notebooks can be accessed through the ``examples`` directory. 
+
+The first notebook (``diabetes_package.ipynb``) demonstrates how to create an AI-CDS package containing a trained logistic regression model (using example diabetes data from the EASUL package). It then shows the  persistence, reloading of this package and a demonstration of its use. 
+
+The second notebook (``cap_package.ipynb``) is based on community-acquired pneumonia and uses a pre-created AI-CDS package based on a local model and sensitive routine health data. It shows how this can be reloaded and used. Due to ethical constraints around the sharing of data, the *cap* package can only be reconstructed on the HPC which was used to create it (see below for details of [validation scripts](#can-i-run-the-exemplar-package-validation)).
+
+Both notebooks demonstrate how the packaging approach could help, not only with portability and sharing of AI-CDS but also the collection, integration and update of information in a single computational record during the developmental lifecycle.
+
+## Can I run the exemplar package validation?
+The paper describes an evaluation approach which allows the user to validate the CAP exemplar package in different environments. Evidence from other environments, as well as the 'raw' predictions, measures and explanations are present in the `scripts/evidence` directory.
+
+To execute the scripts, setup the repository (as above) and then use the `04_generate_package_evidence` and `05_compare_evidence` scripts (in the `scripts` directory) to validate reconstruction in your existing computer environment.
+
+First, run `04_generate_package_evidence` to generate the evidence for the current Python environment (using the synthetically generated data in `data/synthetic.csv`). This includes the model predictions, explanations and performance metrics. Then run the `05_compare_evidence.py` script to compares the generated evidence against the existing evidence and the raw values in the `evidence` directory.
+
+## Can the exemplar packages be rebuilt?
+As we do not have ethical approval to share the CAP data set used to train the model and calculate metrics and explainers in the CAP package, it is only possible to rebuild the package on our local HPC system. The `01_build_example_packages.py` and `03_generate_raw_evidence` scripts support this.
+
+# How do I create a new package?
+The code below shows how to create and use an existing package for pneumonia severity, based on the CURB-65 score (the exemplar package extends this with a machine learning model for risk of mortality).
 
 > [!NOTE]
-> Visualisation images and outputs are only indicative. Please execute example Jupyter notebooks to see actual visualisations and outputs.
+> Visualisation images and outputs are only indicative. Please execute example Jupyter notebooks to see actual visualisations and outputs. This is only a prototype software tool and should not be used in production projects.
 
-### Initialise a package, add steps to the workflow (plan) and store the package
-
+First we initialise a package and setup the plan. This is then saved.
 ```python
 import ipso
 from easul.step import EndStep, AlgorithmStep, BinaryDecision
@@ -82,7 +103,7 @@ p.crate             # underlying rocrate.ROCrate
 p.save("cap.zip")   # write package as RO-Crate-based ZIP
 ```
 
-### Reload the package and use it
+We can now reload the package and use it.
 
 ```python
 q = ipso.load("cap.zip")   # reload the package
@@ -132,25 +153,7 @@ q.visualise(step="curb65", data={"curb65": {"confusion": 0, "urea": 25, "rr": 31
 ```
 ![CURB65](assets/curb65.png)
 
-## Notebook examples
-Two example notebooks are included in ``examples``, based on two AI-CDS packages. 
-
-The first notebook (``diabetes.ipynb``) demonstrates how to create a package containing a trained logistic regression model (using example diabetes data from the EASUL package). It then shows the  persistence, reloading of this package and a demonstration of its use. 
-
-The second notebook (``cap.ipynb``) is based on community-acquired pneumonia and uses a pre-created package based on a local model and sensitive data. It shows how this can be reloaded and used. Due to ethical constraints around the sharing of data, the *cap* package can only be reconstructed on the HPC which was used to create it (see below for details of [validation scripts](#how-can-you-validate-the-exemplar)).
-
-Both notebooks demonstrate how the packaging approach could help, not only with portability and sharing of AI-CDS but also the collection, integration and update of information in a single computational record during the developmental lifecycle.
-
-## How can you validate the exemplar?
-
-Scripts are provided (in the `scripts` directory) which can be used to validate the CAP exemplar package in different environments. Evidence from other environments, as well as the 'raw' predictions, measures and explanations are present in the `scripts/evidence` directory.
-
-The most relevant scripts will be `04_generate_package_evidence` and `05_compare_evidence`.
-
-Running `04_generate_package_evidence` will generate evidence for the current Python environment (using the synthetically generated data in `data/synthetic.csv`). This will include the model predictions, explanations and performance metrics. To then compare this generated evidence against the existing evidence and the raw values in the `data` directory the `05_compare_evidence.py` script can be used.
-
-## Can the example packages be rebuilt?
-As we do not have ethical approval to share the CAP data set used to train the model and calculate metrics and explainers in the CAP package, it is only possible to run `01_build_example_packages.py` and `03_generate_raw_evidence` on our local HPC system.
+For more information about setting up EASUL-based plans, please see the [EASUL](https://github.com/rcfgroup/easul) documentation.
 
 # How does serialisation work?
 The serialisation approach uses a tiered rule-based approach, which navigates nested data structures. For simple data structures which do not involve any code (e.g. EASUL entities, dictionaries and lists), data is converted into and out of a JSON format with use of simple types (e.g. int, float, boolean). More complex components are handled according to an appropriate rule, unless they are unrecognised.
