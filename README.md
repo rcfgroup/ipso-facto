@@ -5,7 +5,7 @@ This repository contains prototype software we have named the **I**nnovative **P
 
 The prototype software demonstrates the technical feasibility of shareable and re-usable **packages** for algorithmic and AI-based clinical decision support (AI-CDS) tools and is accompanied by a paper describing a packaging approach which is currently undergoing review.
 
-A pre-print of this paper is [available here](http://example.com). Please cite this article if you use or adapt our approach.
+A pre-print of this paper is [available here](https://www.medrxiv.org/content/10.64898/2026.12.07.26369834v1). Please cite this article if you use or adapt our approach.
 
 Conceptually a **package** bundles up everything that is needed to set up, evaluate and run an AI-CDS tool. Packages are based on the RO-Crate standard and include a manifest which refers to a workflow and different components including algorithmic/AI models, metadata about models, other information required for loading packages and other important elements. 
 
